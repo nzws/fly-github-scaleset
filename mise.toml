@@ -1,0 +1,41 @@
+[tools]
+go = "latest"
+golangci-lint = "latest"
+
+[env]
+_.file = '.env'
+
+[tasks.fmt]
+description = "Format Go source files"
+run = ["go fmt ./...", "go run golang.org/x/tools/cmd/goimports@latest -w ."]
+
+[tasks.lint]
+description = "Run golangci-lint"
+run = "golangci-lint run ./..."
+
+[tasks.test]
+description = "Run unit tests"
+run = "go test ./..."
+
+[tasks.test-race]
+description = "Run tests with race detector"
+run = "go test -race ./..."
+
+[tasks.test-cover]
+description = "Run tests with coverage report"
+run = [
+  "go test -covermode=atomic -coverprofile=coverage.out ./...",
+  "go tool cover -func=coverage.out",
+]
+
+[tasks.vuln]
+description = "Run vulnerability scan"
+run = "go run golang.org/x/vuln/cmd/govulncheck@latest ./..."
+
+[tasks.verify]
+description = "Strict local verification"
+depends = ["fmt", "lint", "test-race", "vuln"]
+
+[tasks.ci]
+description = "CI task set"
+depends = ["lint", "test-race", "test-cover", "vuln"]
