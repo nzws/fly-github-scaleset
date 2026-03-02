@@ -9,6 +9,10 @@ import (
 
 // Config holds the controller configuration
 type Config struct {
+	// Numeric fields (最適なメモリアラインメントのため先頭に配置)
+	GitHubAppInstallationID int64
+	MaxConcurrentRunners    int
+
 	// GitHub App configuration
 	GitHubAppClientID   string
 	GitHubAppPrivateKey string
@@ -21,11 +25,7 @@ type Config struct {
 
 	// Runner configuration
 	DefaultVMSize string
-	AppNamePrefix string // Runner App 名のプレフィックス（例: "runner-"）
-
-	// Numeric fields (better alignment)
-	GitHubAppInstallationID int64
-	MaxConcurrentRunners    int
+	AppNamePrefix string
 }
 
 // LoadFromEnv loads configuration from environment variables

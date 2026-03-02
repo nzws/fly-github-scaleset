@@ -102,15 +102,15 @@ func (t *RunnerTracker) Remove(name string) *RunnerInfo {
 	if info != nil {
 		delete(t.processingByReqID, info.RunnerRequestID)
 		// セマフォを解放（JobCompleted時にリソースを解放）
-		t.releaseSemaphoreUnsafe()
+		t.releaseSemaphoreLocked()
 	}
 
 	return info
 }
 
-// releaseSemaphoreUnsafe releases a semaphore slot (must be called with lock held)
+// releaseSemaphoreLocked はセマフォスロットを解放する（ロック保持下で呼び出す必要がある）
 // 非ブロッキングで解放を試みる（セマフォが取得されていない場合は何もしない）
-func (t *RunnerTracker) releaseSemaphoreUnsafe() {
+func (t *RunnerTracker) releaseSemaphoreLocked() {
 	select {
 	case <-t.semaphore:
 		// セマフォを正常に解放

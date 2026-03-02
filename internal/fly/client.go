@@ -9,13 +9,27 @@ import (
 	"github.com/superfly/fly-go/tokens"
 )
 
-// Client is a wrapper for Fly.io API client
+const (
+	// DefaultRegion はマシンをデプロイするデフォルトのFly.ioリージョン
+	DefaultRegion = "iad"
+
+	// DefaultCPUKind はデフォルトのCPU種別
+	DefaultCPUKind = "shared"
+
+	// DefaultCPUs はデフォルトのCPU数
+	DefaultCPUs = 1
+
+	// DefaultMemoryMB はデフォルトのメモリサイズ（MB単位）
+	DefaultMemoryMB = 256
+)
+
+// Client はFly.io APIクライアントのラッパー
 type Client struct {
 	flapsClient *flaps.Client
 	orgSlug     string
 }
 
-// NewClient creates a new Fly.io API client
+// NewClient は新しいFly.io APIクライアントを作成する
 func NewClient(ctx context.Context, apiToken, orgSlug string) (*Client, error) {
 	flapsClient, err := flaps.NewWithOptions(ctx, flaps.NewClientOpts{
 		Tokens: tokens.Parse(apiToken),
@@ -30,14 +44,14 @@ func NewClient(ctx context.Context, apiToken, orgSlug string) (*Client, error) {
 	}, nil
 }
 
-// CreateAppConfig は App 作成時の設定
+// CreateAppConfig はApp作成時の設定
 type CreateAppConfig struct {
+	OrgSlug     string
 	Name        string
 	NetworkName string
-	OrgSlug     string
 }
 
-// CreateApp creates a new Fly.io App with a custom private network
+// CreateApp はカスタムプライベートネットワーク付きの新しいFly.io Appを作成する
 func (c *Client) CreateApp(ctx context.Context, cfg CreateAppConfig) (*flaps.App, error) {
 	req := flaps.CreateAppRequest{
 		Name:    cfg.Name,
@@ -53,18 +67,18 @@ func (c *Client) CreateApp(ctx context.Context, cfg CreateAppConfig) (*flaps.App
 	return app, nil
 }
 
-// MachineConfig は Machine 作成時の設定
+// MachineConfig はMachine作成時の設定
 type MachineConfig struct {
 	Env         map[string]string
-	AppName     string
 	Image       string
+	AppName     string
 	CPUKind     string
-	CPUs        int
 	MemoryMB    int
+	CPUs        int
 	AutoDestroy bool
 }
 
-// CreateMachine creates a new Machine in the specified App
+// CreateMachine は指定されたApp内に新しいMachineを作成する
 func (c *Client) CreateMachine(ctx context.Context, cfg MachineConfig) (string, error) {
 	machineInput := fly.LaunchMachineInput{
 		Name: "",
@@ -78,16 +92,16 @@ func (c *Client) CreateMachine(ctx context.Context, cfg MachineConfig) (string, 
 			Env:         cfg.Env,
 			AutoDestroy: cfg.AutoDestroy,
 			Restart: &fly.MachineRestart{
-				Policy: fly.MachineRestartPolicyNo, // 再起動しない
+				Policy: fly.MachineRestartPolicyNo,
 			},
 			DNS: &fly.DNSConfig{
-				SkipRegistration: true, // DNS 登録をスキップ
+				SkipRegistration: true,
 			},
 			Init: fly.MachineInit{
 				Cmd: []string{"/home/runner/run.sh"},
 			},
 		},
-		Region: "iad",
+		Region: DefaultRegion,
 	}
 
 	machine, err := c.flapsClient.Launch(ctx, cfg.AppName, machineInput)
@@ -98,7 +112,7 @@ func (c *Client) CreateMachine(ctx context.Context, cfg MachineConfig) (string, 
 	return machine.ID, nil
 }
 
-// ListMachines returns all machines in the specified app
+// ListMachines は指定されたApp内の全てのMachineを返す
 func (c *Client) ListMachines(ctx context.Context, appName string) ([]*fly.Machine, error) {
 	machines, err := c.flapsClient.List(ctx, appName, "")
 	if err != nil {
@@ -108,7 +122,7 @@ func (c *Client) ListMachines(ctx context.Context, appName string) ([]*fly.Machi
 	return machines, nil
 }
 
-// DeleteApp deletes the specified app
+// DeleteApp は指定されたAppを削除する
 func (c *Client) DeleteApp(ctx context.Context, appName string) error {
 	err := c.flapsClient.DeleteApp(ctx, appName)
 	if err != nil {
@@ -117,46 +131,39 @@ func (c *Client) DeleteApp(ctx context.Context, appName string) error {
 	return nil
 }
 
-// ParseMachineConfig converts VM size to Fly.io machine configuration
+// VMSizeSpec はVMサイズの仕様を表す
+type VMSizeSpec struct {
+	CPUKind  string
+	CPUs     int
+	MemoryMB int
+}
+
+// vmSizeSpecs はVMサイズ名からスペックへのマッピング
+var vmSizeSpecs = map[string]VMSizeSpec{
+	// shared-cpuシリーズ
+	"shared-cpu-1x": {CPUKind: "shared", CPUs: 1, MemoryMB: 256},
+	"shared-cpu-2x": {CPUKind: "shared", CPUs: 2, MemoryMB: 512},
+	"shared-cpu-4x": {CPUKind: "shared", CPUs: 4, MemoryMB: 1024},
+	"shared-cpu-6x": {CPUKind: "shared", CPUs: 6, MemoryMB: 1536},
+	"shared-cpu-8x": {CPUKind: "shared", CPUs: 8, MemoryMB: 2048},
+
+	// performanceシリーズ
+	"performance-1x":  {CPUKind: "performance", CPUs: 1, MemoryMB: 2048},
+	"performance-2x":  {CPUKind: "performance", CPUs: 2, MemoryMB: 4096},
+	"performance-4x":  {CPUKind: "performance", CPUs: 4, MemoryMB: 8192},
+	"performance-6x":  {CPUKind: "performance", CPUs: 6, MemoryMB: 12288},
+	"performance-8x":  {CPUKind: "performance", CPUs: 8, MemoryMB: 16384},
+	"performance-10x": {CPUKind: "performance", CPUs: 10, MemoryMB: 20480},
+	"performance-12x": {CPUKind: "performance", CPUs: 12, MemoryMB: 24576},
+	"performance-14x": {CPUKind: "performance", CPUs: 14, MemoryMB: 28672},
+	"performance-16x": {CPUKind: "performance", CPUs: 16, MemoryMB: 32768},
+}
+
+// ParseMachineConfig はVMサイズをFly.io Machineの設定に変換する
 func ParseMachineConfig(vmSize string) (cpuKind string, cpus int, memoryMB int) {
-	// デフォルト: shared-cpu-1x
-	cpuKind = "shared"
-	cpus = 1
-	memoryMB = 256
-
-	switch vmSize {
-	// shared-cpu シリーズ
-	case "shared-cpu-1x":
-		cpuKind, cpus, memoryMB = "shared", 1, 256
-	case "shared-cpu-2x":
-		cpuKind, cpus, memoryMB = "shared", 2, 512
-	case "shared-cpu-4x":
-		cpuKind, cpus, memoryMB = "shared", 4, 1024
-	case "shared-cpu-6x":
-		cpuKind, cpus, memoryMB = "shared", 6, 1536
-	case "shared-cpu-8x":
-		cpuKind, cpus, memoryMB = "shared", 8, 2048
-
-	// performance シリーズ
-	case "performance-1x":
-		cpuKind, cpus, memoryMB = "performance", 1, 2048
-	case "performance-2x":
-		cpuKind, cpus, memoryMB = "performance", 2, 4096
-	case "performance-4x":
-		cpuKind, cpus, memoryMB = "performance", 4, 8192
-	case "performance-6x":
-		cpuKind, cpus, memoryMB = "performance", 6, 12288
-	case "performance-8x":
-		cpuKind, cpus, memoryMB = "performance", 8, 16384
-	case "performance-10x":
-		cpuKind, cpus, memoryMB = "performance", 10, 20480
-	case "performance-12x":
-		cpuKind, cpus, memoryMB = "performance", 12, 24576
-	case "performance-14x":
-		cpuKind, cpus, memoryMB = "performance", 14, 28672
-	case "performance-16x":
-		cpuKind, cpus, memoryMB = "performance", 16, 32768
+	spec, ok := vmSizeSpecs[vmSize]
+	if !ok {
+		return DefaultCPUKind, DefaultCPUs, DefaultMemoryMB
 	}
-
-	return cpuKind, cpus, memoryMB
+	return spec.CPUKind, spec.CPUs, spec.MemoryMB
 }
