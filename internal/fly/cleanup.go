@@ -1,3 +1,4 @@
+// Package fly provides Fly.io Machines API client and app cleanup functionality.
 package fly
 
 import (
@@ -11,8 +12,8 @@ import (
 
 // AppCleanupConfig は App 掃除処理の設定
 type AppCleanupConfig struct {
-	Interval      time.Duration // 掃除処理の実行間隔
 	AppNamePrefix string        // 対象とする App 名のプレフィックス
+	Interval      time.Duration // 掃除処理の実行間隔
 }
 
 // AppCreationChecker は App が作成中かどうかをチェックするインターフェース

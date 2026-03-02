@@ -1,7 +1,9 @@
+// Package scaleset provides utilities for GitHub Actions Scale Set label parsing and validation.
 package scaleset
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -84,10 +86,5 @@ func ParseLabels(requestLabels []string, defaultImage string, defaultVMSize stri
 
 // isValidVMSize は VMサイズが許可リストに含まれているか確認する
 func isValidVMSize(vmSize string) bool {
-	for _, allowed := range AllowedVMSizes {
-		if vmSize == allowed {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(AllowedVMSizes, vmSize)
 }

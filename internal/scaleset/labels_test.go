@@ -1,6 +1,7 @@
 package scaleset
 
 import (
+	"slices"
 	"testing"
 )
 
@@ -13,26 +14,12 @@ func TestGenerateScaleSetLabels(t *testing.T) {
 	}
 
 	// 実装済みイメージのラベルが含まれることを確認
-	hasImageLabel := false
-	for _, label := range labels {
-		if label == "fly-image=runner-standard" {
-			hasImageLabel = true
-			break
-		}
-	}
-	if !hasImageLabel {
+	if !slices.Contains(labels, "fly-image=runner-standard") {
 		t.Error("expected to find fly-image=runner-standard label")
 	}
 
 	// VMサイズラベルが含まれることを確認
-	hasVMSizeLabel := false
-	for _, label := range labels {
-		if label == "fly-vm-size=shared-cpu-1x" {
-			hasVMSizeLabel = true
-			break
-		}
-	}
-	if !hasVMSizeLabel {
+	if !slices.Contains(labels, "fly-vm-size=shared-cpu-1x") {
 		t.Error("expected to find fly-vm-size=shared-cpu-1x label")
 	}
 
@@ -45,15 +32,15 @@ func TestGenerateScaleSetLabels(t *testing.T) {
 }
 
 func TestParseLabels(t *testing.T) {
-	tests := []struct {
-		name            string
-		requestLabels   []string
-		defaultImage    string
-		defaultVMSize   string
-		expectedImage   string
-		expectedVMSize  string
-		expectError     bool
-		errorContains   string
+	tests := []struct { //nolint:govet
+		requestLabels  []string
+		name           string
+		defaultImage   string
+		defaultVMSize  string
+		expectedImage  string
+		expectedVMSize string
+		errorContains  string
+		expectError    bool
 	}{
 		{
 			name:           "デフォルト値のみ",

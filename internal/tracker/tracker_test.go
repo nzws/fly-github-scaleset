@@ -1,6 +1,7 @@
 package tracker
 
 import (
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -177,7 +178,7 @@ func TestRunnerTracker_ConcurrentAccess(t *testing.T) {
 			defer wg.Done()
 
 			info := &RunnerInfo{
-				Name:            string(rune('a' + id)),
+				Name:            fmt.Sprintf("runner-%d", id),
 				AppName:         "app",
 				MachineID:       "machine",
 				RunnerRequestID: int64(id),
@@ -380,7 +381,7 @@ func TestRunnerTracker_ConcurrentAppCreationTracking(t *testing.T) {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
-			appName := string(rune('a' + id))
+			appName := fmt.Sprintf("app-%d", id)
 			tracker.MarkAppCreating(appName)
 			time.Sleep(time.Millisecond)
 			tracker.UnmarkAppCreating(appName)

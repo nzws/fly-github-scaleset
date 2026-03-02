@@ -8,13 +8,13 @@ import (
 func TestLoadFromEnv(t *testing.T) {
 	// テスト前に環境変数をクリア
 	cleanup := setupTestEnv(t, map[string]string{
-		"GITHUB_APP_CLIENT_ID":      "test-client-id",
+		"GITHUB_APP_CLIENT_ID":       "test-client-id",
 		"GITHUB_APP_INSTALLATION_ID": "12345",
-		"GITHUB_APP_PRIVATE_KEY":    "test-private-key",
-		"GITHUB_CONFIG_URL":         "https://github.com/test-org",
-		"RUNNER_SCALE_SET":          "test-runner",
-		"FLY_ORG_SLUG":              "test-org",
-		"FLY_ORG_API_TOKEN":         "test-token",
+		"GITHUB_APP_PRIVATE_KEY":     "test-private-key",
+		"GITHUB_CONFIG_URL":          "https://github.com/test-org",
+		"RUNNER_SCALE_SET":           "test-runner",
+		"FLY_ORG_SLUG":               "test-org",
+		"FLY_ORG_API_TOKEN":          "test-token",
 	})
 	defer cleanup()
 
@@ -67,16 +67,16 @@ func TestLoadFromEnv(t *testing.T) {
 
 func TestLoadFromEnv_CustomValues(t *testing.T) {
 	cleanup := setupTestEnv(t, map[string]string{
-		"GITHUB_APP_CLIENT_ID":      "test-client-id",
+		"GITHUB_APP_CLIENT_ID":       "test-client-id",
 		"GITHUB_APP_INSTALLATION_ID": "12345",
-		"GITHUB_APP_PRIVATE_KEY":    "test-private-key",
-		"GITHUB_CONFIG_URL":         "https://github.com/test-org",
-		"RUNNER_SCALE_SET":          "test-runner",
-		"FLY_ORG_SLUG":              "test-org",
-		"FLY_ORG_API_TOKEN":         "test-token",
-		"MAX_CONCURRENT_RUNNERS":    "20",
-		"DEFAULT_VM_SIZE":           "performance-4x",
-		"APP_NAME_PREFIX":           "custom-runner-",
+		"GITHUB_APP_PRIVATE_KEY":     "test-private-key",
+		"GITHUB_CONFIG_URL":          "https://github.com/test-org",
+		"RUNNER_SCALE_SET":           "test-runner",
+		"FLY_ORG_SLUG":               "test-org",
+		"FLY_ORG_API_TOKEN":          "test-token",
+		"MAX_CONCURRENT_RUNNERS":     "20",
+		"DEFAULT_VM_SIZE":            "performance-4x",
+		"APP_NAME_PREFIX":            "custom-runner-",
 	})
 	defer cleanup()
 
@@ -100,19 +100,19 @@ func TestLoadFromEnv_CustomValues(t *testing.T) {
 
 func TestLoadFromEnv_MissingRequired(t *testing.T) {
 	tests := []struct {
-		name        string
-		envVars     map[string]string
-		errorText   string
+		name      string
+		envVars   map[string]string
+		errorText string
 	}{
 		{
 			name: "missing GITHUB_APP_CLIENT_ID",
 			envVars: map[string]string{
 				"GITHUB_APP_INSTALLATION_ID": "12345",
-				"GITHUB_APP_PRIVATE_KEY":    "test-private-key",
-				"GITHUB_CONFIG_URL":         "https://github.com/test-org",
-				"RUNNER_SCALE_SET":          "test-runner",
-				"FLY_ORG_SLUG":              "test-org",
-				"FLY_ORG_API_TOKEN":         "test-token",
+				"GITHUB_APP_PRIVATE_KEY":     "test-private-key",
+				"GITHUB_CONFIG_URL":          "https://github.com/test-org",
+				"RUNNER_SCALE_SET":           "test-runner",
+				"FLY_ORG_SLUG":               "test-org",
+				"FLY_ORG_API_TOKEN":          "test-token",
 			},
 			errorText: "GITHUB_APP_CLIENT_ID is required",
 		},
@@ -131,12 +131,12 @@ func TestLoadFromEnv_MissingRequired(t *testing.T) {
 		{
 			name: "missing FLY_ORG_SLUG",
 			envVars: map[string]string{
-				"GITHUB_APP_CLIENT_ID":      "test-client-id",
+				"GITHUB_APP_CLIENT_ID":       "test-client-id",
 				"GITHUB_APP_INSTALLATION_ID": "12345",
-				"GITHUB_APP_PRIVATE_KEY":    "test-private-key",
-				"GITHUB_CONFIG_URL":         "https://github.com/test-org",
-				"RUNNER_SCALE_SET":          "test-runner",
-				"FLY_ORG_API_TOKEN":         "test-token",
+				"GITHUB_APP_PRIVATE_KEY":     "test-private-key",
+				"GITHUB_CONFIG_URL":          "https://github.com/test-org",
+				"RUNNER_SCALE_SET":           "test-runner",
+				"FLY_ORG_API_TOKEN":          "test-token",
 			},
 			errorText: "FLY_ORG_SLUG is required",
 		},
@@ -161,13 +161,13 @@ func TestLoadFromEnv_MissingRequired(t *testing.T) {
 
 func TestLoadFromEnv_InvalidInstallationID(t *testing.T) {
 	cleanup := setupTestEnv(t, map[string]string{
-		"GITHUB_APP_CLIENT_ID":      "test-client-id",
+		"GITHUB_APP_CLIENT_ID":       "test-client-id",
 		"GITHUB_APP_INSTALLATION_ID": "invalid",
-		"GITHUB_APP_PRIVATE_KEY":    "test-private-key",
-		"GITHUB_CONFIG_URL":         "https://github.com/test-org",
-		"RUNNER_SCALE_SET":          "test-runner",
-		"FLY_ORG_SLUG":              "test-org",
-		"FLY_ORG_API_TOKEN":         "test-token",
+		"GITHUB_APP_PRIVATE_KEY":     "test-private-key",
+		"GITHUB_CONFIG_URL":          "https://github.com/test-org",
+		"RUNNER_SCALE_SET":           "test-runner",
+		"FLY_ORG_SLUG":               "test-org",
+		"FLY_ORG_API_TOKEN":          "test-token",
 	})
 	defer cleanup()
 
@@ -183,14 +183,14 @@ func TestLoadFromEnv_InvalidInstallationID(t *testing.T) {
 
 func TestLoadFromEnv_InvalidMaxRunners(t *testing.T) {
 	cleanup := setupTestEnv(t, map[string]string{
-		"GITHUB_APP_CLIENT_ID":      "test-client-id",
+		"GITHUB_APP_CLIENT_ID":       "test-client-id",
 		"GITHUB_APP_INSTALLATION_ID": "12345",
-		"GITHUB_APP_PRIVATE_KEY":    "test-private-key",
-		"GITHUB_CONFIG_URL":         "https://github.com/test-org",
-		"RUNNER_SCALE_SET":          "test-runner",
-		"FLY_ORG_SLUG":              "test-org",
-		"FLY_ORG_API_TOKEN":         "test-token",
-		"MAX_CONCURRENT_RUNNERS":    "invalid",
+		"GITHUB_APP_PRIVATE_KEY":     "test-private-key",
+		"GITHUB_CONFIG_URL":          "https://github.com/test-org",
+		"RUNNER_SCALE_SET":           "test-runner",
+		"FLY_ORG_SLUG":               "test-org",
+		"FLY_ORG_API_TOKEN":          "test-token",
+		"MAX_CONCURRENT_RUNNERS":     "invalid",
 	})
 	defer cleanup()
 
@@ -227,21 +227,21 @@ func setupTestEnv(t *testing.T, envVars map[string]string) func() {
 		if val, ok := os.LookupEnv(key); ok {
 			oldEnv[key] = val
 		}
-		os.Unsetenv(key)
+		_ = os.Unsetenv(key) //nolint:errcheck
 	}
 
 	// 新しい環境変数をセット
 	for key, val := range envVars {
-		os.Setenv(key, val)
+		_ = os.Setenv(key, val) //nolint:errcheck
 	}
 
 	// クリーンアップ関数
 	return func() {
 		for _, key := range allKeys {
-			os.Unsetenv(key)
+			_ = os.Unsetenv(key) //nolint:errcheck
 		}
 		for key, val := range oldEnv {
-			os.Setenv(key, val)
+			_ = os.Setenv(key, val) //nolint:errcheck
 		}
 	}
 }

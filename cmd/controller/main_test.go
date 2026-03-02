@@ -24,7 +24,7 @@ func TestProcessJobAssignedMessages_AllSuccess(t *testing.T) {
 	}
 
 	// 常に成功するモック
-	createRunner := func(ctx context.Context, job *scaleset.JobAssigned) error {
+	createRunner := func(_ context.Context, _ *scaleset.JobAssigned) error {
 		return nil
 	}
 
@@ -53,7 +53,7 @@ func TestProcessJobAssignedMessages_OneFailure(t *testing.T) {
 	}
 
 	callCount := 0
-	createRunner := func(ctx context.Context, job *scaleset.JobAssigned) error {
+	createRunner := func(_ context.Context, job *scaleset.JobAssigned) error {
 		callCount++
 		if job.RunnerRequestID == 2 {
 			return errors.New("failed to create runner")
@@ -100,7 +100,7 @@ func TestProcessJobAssignedMessages_MaxConcurrentReached(t *testing.T) {
 	}
 
 	callCount := 0
-	createRunner := func(ctx context.Context, job *scaleset.JobAssigned) error {
+	createRunner := func(_ context.Context, _ *scaleset.JobAssigned) error {
 		callCount++
 		return nil
 	}
@@ -139,7 +139,7 @@ func TestProcessJobAssignedMessages_Idempotency(t *testing.T) {
 	}
 
 	callCount := 0
-	createRunner := func(ctx context.Context, job *scaleset.JobAssigned) error {
+	createRunner := func(_ context.Context, _ *scaleset.JobAssigned) error {
 		callCount++
 		return nil
 	}
@@ -165,7 +165,7 @@ func TestProcessJobAssignedMessages_EmptyMessages(t *testing.T) {
 	messages := []*scaleset.JobAssigned{}
 
 	callCount := 0
-	createRunner := func(ctx context.Context, job *scaleset.JobAssigned) error {
+	createRunner := func(_ context.Context, _ *scaleset.JobAssigned) error {
 		callCount++
 		return nil
 	}

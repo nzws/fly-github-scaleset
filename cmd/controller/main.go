@@ -1,3 +1,4 @@
+// Package main implements the Fly.io GitHub Actions Scale Set Controller.
 package main
 
 import (
@@ -39,7 +40,8 @@ func main() {
 	defer cancel()
 
 	if err := run(ctx, cfg); err != nil && !errors.Is(err, context.Canceled) {
-		log.Fatalf("❌ Controller failed: %v", err)
+		cancel()
+		log.Fatalf("❌ Controller failed: %v", err) //nolint:gocritic
 	}
 
 	log.Println("👋 Controller stopped gracefully")
@@ -86,9 +88,9 @@ func run(ctx context.Context, cfg *config.Config) error {
 			slog.String("name", existingScaleSet.Name),
 		)
 
-		if err := scalesetClient.DeleteRunnerScaleSet(ctx, existingScaleSet.ID); err != nil {
-			logger.Error("Failed to delete existing scale set", slog.String("error", err.Error()))
-			return fmt.Errorf("failed to delete existing runner scale set: %w", err)
+		if deleteErr := scalesetClient.DeleteRunnerScaleSet(ctx, existingScaleSet.ID); deleteErr != nil {
+			logger.Error("Failed to delete existing scale set", slog.String("error", deleteErr.Error()))
+			return fmt.Errorf("failed to delete existing runner scale set: %w", deleteErr)
 		}
 
 		logger.Info("✅ Deleted existing Runner Scale Set")
@@ -130,8 +132,8 @@ func run(ctx context.Context, cfg *config.Config) error {
 	// Scale Set を削除するための defer
 	defer func() {
 		logger.Info("🧹 Deleting runner scale set", slog.Int("scaleSetID", scaleSet.ID))
-		if err := scalesetClient.DeleteRunnerScaleSet(context.WithoutCancel(ctx), scaleSet.ID); err != nil {
-			logger.Error("Failed to delete runner scale set", slog.String("error", err.Error()))
+		if deleteErr := scalesetClient.DeleteRunnerScaleSet(context.WithoutCancel(ctx), scaleSet.ID); deleteErr != nil {
+			logger.Error("Failed to delete runner scale set", slog.String("error", deleteErr.Error()))
 		}
 	}()
 
@@ -156,7 +158,11 @@ func run(ctx context.Context, cfg *config.Config) error {
 	if err != nil {
 		return fmt.Errorf("failed to create message session client: %w", err)
 	}
-	defer sessionClient.Close(context.Background())
+	defer func() {
+		if closeErr := sessionClient.Close(context.Background()); closeErr != nil {
+			logger.Error("Failed to close session client", slog.String("error", closeErr.Error()))
+		}
+	}()
 
 	logger.Info("✅ Message session established")
 
@@ -384,7 +390,7 @@ func createRunnerForJob(
 		MemoryMB: memoryMB,
 		Env: map[string]string{
 			"ACTIONS_RUNNER_INPUT_JITCONFIG": jitConfig.EncodedJITConfig,
-			"APP_NAME":                        appName,
+			"APP_NAME":                       appName,
 		},
 		AutoDestroy: true,
 	})

@@ -49,8 +49,14 @@ RUN curl -o actions-runner.tar.gz -L \
 RUN ./bin/installdependencies.sh
 
 # ランナー用のユーザーを作成（root での実行を避ける）
-RUN useradd -m runner && \
-    chown -R runner:runner /actions-runner
+RUN adduser --disabled-password --gecos "" --uid 1001 runner \
+    && groupadd docker --gid 123 \
+    && usermod -aG sudo runner \
+    && usermod -aG docker runner \
+    && echo "%sudo   ALL=(ALL:ALL) NOPASSWD:ALL" > /etc/sudoers \
+    && echo "Defaults env_keep += \"DEBIAN_FRONTEND\"" >> /etc/sudoers \
+    && chmod 777 /home/runner \
+    && chown -R runner:runner /actions-runner
 
 # スタートアップスクリプト
 COPY scripts/start.sh /start.sh

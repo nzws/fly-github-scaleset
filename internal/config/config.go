@@ -1,3 +1,4 @@
+// Package config provides configuration management for the Scale Set controller.
 package config
 
 import (
@@ -9,22 +10,22 @@ import (
 // Config holds the controller configuration
 type Config struct {
 	// GitHub App configuration
-	GitHubAppClientID      string
-	GitHubAppInstallationID int64
-	GitHubAppPrivateKey    string
-	GitHubConfigURL        string
-	RunnerScaleSet         string
+	GitHubAppClientID   string
+	GitHubAppPrivateKey string
+	GitHubConfigURL     string
+	RunnerScaleSet      string
 
 	// Fly.io configuration
 	FlyOrgSlug  string
 	FlyAPIToken string
 
-	// Scaling configuration
-	MaxConcurrentRunners int
-
 	// Runner configuration
 	DefaultVMSize string
 	AppNamePrefix string // Runner App 名のプレフィックス（例: "runner-"）
+
+	// Numeric fields (better alignment)
+	GitHubAppInstallationID int64
+	MaxConcurrentRunners    int
 }
 
 // LoadFromEnv loads configuration from environment variables

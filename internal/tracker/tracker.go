@@ -1,3 +1,4 @@
+// Package tracker provides runner tracking and concurrency control for the Scale Set controller.
 package tracker
 
 import (
@@ -7,21 +8,21 @@ import (
 
 // RunnerInfo は Runner の情報を保持する
 type RunnerInfo struct {
+	CreatedAt       time.Time
 	Name            string
 	AppName         string
 	MachineID       string
 	RunnerRequestID int64
-	CreatedAt       time.Time
 }
 
 // RunnerTracker は現在稼働中の Runner を追跡する
 type RunnerTracker struct {
+	runners           map[string]*RunnerInfo // key: runner name
+	processingByReqID map[int64]bool         // 処理中の RunnerRequestID（冪等性確保）
+	creatingApps      map[string]time.Time   // 作成中の App（key: app name, value: 作成開始時刻）
+	semaphore         chan struct{}          // 同時実行数制御用セマフォ
 	mu                sync.RWMutex
-	runners           map[string]*RunnerInfo  // key: runner name
-	processingByReqID map[int64]bool          // 処理中の RunnerRequestID（冪等性確保）
-	creatingApps      map[string]time.Time    // 作成中の App（key: app name, value: 作成開始時刻）
-	semaphore         chan struct{}           // 同時実行数制御用セマフォ
-	maxRunners        int                     // 最大同時実行数
+	maxRunners        int // 最大同時実行数
 }
 
 // NewRunnerTracker creates a new RunnerTracker

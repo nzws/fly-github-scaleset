@@ -55,12 +55,12 @@ func (c *Client) CreateApp(ctx context.Context, cfg CreateAppConfig) (*flaps.App
 
 // MachineConfig は Machine 作成時の設定
 type MachineConfig struct {
-	AppName   string
-	Image     string
-	CPUKind   string
-	CPUs      int
-	MemoryMB  int
-	Env       map[string]string
+	Env         map[string]string
+	AppName     string
+	Image       string
+	CPUKind     string
+	CPUs        int
+	MemoryMB    int
 	AutoDestroy bool
 }
 
